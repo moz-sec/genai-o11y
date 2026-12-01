@@ -60,7 +60,7 @@ Claude Code と OpenAI Codex CLI の利用状況（使用量・コスト・ツ�
   - トレースのスパン名: `claude_code.interaction`、`claude_code.llm_request`、`claude_code.tool`、`claude_code.tool.execution`、`claude_code.tool.blocked_on_user`
 - トレースはベータ機能。`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` と `OTEL_TRACES_EXPORTER=otlp` で有効になる。
 - デフォルトのプロトコルは `http/protobuf`、デフォルトのテンポラリティは **delta**。
-- 機微な属性: `user.email`、`user.account_uuid`、`user.account_id`、`user.id`、`organization.id`、`host.name`、`host.id`。`prompt` と `prompt_text` はデフォルトでオフ。`tool_parameters` と `tool_input` は `OTEL_LOG_TOOL_DETAILS=1` のときだけ出力される。
+- 機微な属性: `user.email`、`user.account_uuid`、`user.account_id`、`user.id`、`organization.id`、`host.name`、`host.id`。`prompt` と `prompt_text` はデフォルトでオフ。トレースでは `claude_code.interaction` スパンの `user_prompt` にプロンプトが入る。デフォルトでは `<REDACTED>` に置き換えられ、`OTEL_LOG_USER_PROMPTS=1` のときだけ本文になる（2026-11-27 の実データで確認）。`tool_parameters` と `tool_input` は `OTEL_LOG_TOOL_DETAILS=1` のときだけ出力される。
 
 ### Codex CLI
 
@@ -160,8 +160,8 @@ Codex CLI   ─┘        │
 | メトリクス | 有効 | 有効 |
 | ログ（イベント） | 有効、サニタイズあり | 有効 |
 | トレース | 有効（Claude はベータ） | 有効 |
-| プロンプト本文 | エージェント側でオフ、Collector でも削除 | エージェント側でオフ、Collector でも削除 |
-| アシスタント応答本文 | オフ、Collector でも削除 | オフ |
+| プロンプト本文 | エージェント側でオフ、Collector でも削除（`prompt`、`prompt_text`、スパンの `user_prompt`、`gen_ai.input.messages`、`gen_ai.system_instructions`） | エージェント側でオフ、Collector でも削除（同左） |
+| アシスタント応答本文 | オフ、Collector でも削除（`response`、`assistant_response`、`gen_ai.output.messages`） | オフ、Collector でも削除（同左） |
 | ツール引数・出力 | Claude: `OTEL_LOG_TOOL_DETAILS` はオフ。Collector で `tool_parameters`、`tool_input`、`error`（本文。`status_code` と `error_type` は残す）、Codex の `arguments`、`output` を削除 | Claude: `OTEL_LOG_TOOL_DETAILS=1`。Codex もそのまま残す |
 | 個人識別属性（`user.email`、`user.account_*`、`user.id`、`organization.id`、`host.name`、`host.id`） | Collector で削除。Claude は `OTEL_METRICS_INCLUDE_ACCOUNT_UUID=false` | 残す |
 | 生の API ボディ | オフ、Collector で該当イベントを破棄 | オフ、Collector で該当イベントを破棄（プロンプト本文を含むため） |
@@ -216,7 +216,7 @@ Codex CLI   ─┘        │
 
 1. `docker compose ps` / `docker port` で、全ポートが `127.0.0.1` にバインドされていることを確認する。LAN の IP から 3000 / 4318 に接続できないことも確認する。
 2. 匿名で Grafana API にアクセスすると 401 が返ることを確認する。
-3. `strict` プロファイル: テスト用の OTLP ログ・メトリクス・スパン（`user.email`、`prompt`、`tool_parameters` を含むもの）を 4318 に送る。Loki、Tempo、Prometheus（`target_info` のラベルを含む）を検索し、それらが残っていないことを確認する。失敗したら非ゼロで終了する。
+3. `strict` プロファイル: テスト用の OTLP ログ・メトリクス・スパン（`user.email`、`prompt`、スパンの `user_prompt` と `gen_ai.*.messages`、`tool_parameters` を含むもの）を 4318 に送る。Loki、Tempo、Prometheus（`target_info` のラベルを含む）を検索し、それらが残っていないことを確認する。失敗したら非ゼロで終了する。
 4. 継続的な確認として、Activity ダッシュボードに「サニタイズ漏れ」パネルを置く。`strict` プロファイルでは Loki でメールアドレスらしい文字列や削除対象の属性名を含むログの件数を数え、0 でなければ赤く表示する。起動時に止める仕組みや定期実行はしない（ローカル用途には過剰なため）。
 5. Claude Code と Codex を実際に少し動かし、両方のダッシュボードにデータが出ることを目で確認する（手動手順として README に書く）。
 
