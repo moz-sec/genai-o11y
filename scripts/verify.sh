@@ -93,15 +93,19 @@ expect() {
 }
 
 send_fixtures() {
-  local run_id="$1" trace_id span_id now start signal body
+  local run_id="$1" trace_id span_id root_span_id llm_span_id now start signal body
   trace_id="$(openssl rand -hex 16)"
   span_id="$(openssl rand -hex 8)"
+  root_span_id="$(openssl rand -hex 8)"
+  llm_span_id="$(openssl rand -hex 8)"
   now="$(date +%s)"
   start="$(((now - 1) * 1000000000))"
   now="$((now * 1000000000))"
   for signal in logs metrics traces; do
     body="$(sed -e "s/__RUN_ID__/$run_id/g" -e "s/__NOW_NS__/$now/g" -e "s/__START_NS__/$start/g" \
-      -e "s/__TRACE_ID__/$trace_id/g" -e "s/__SPAN_ID__/$span_id/g" "tests/fixtures/otlp/$signal.json")"
+      -e "s/__TRACE_ID__/$trace_id/g" -e "s/__SPAN_ID__/$span_id/g" \
+      -e "s/__ROOT_SPAN_ID__/$root_span_id/g" -e "s/__LLM_SPAN_ID__/$llm_span_id/g" \
+      "tests/fixtures/otlp/$signal.json")"
     curl -fsS -o /dev/null -X POST -H 'Content-Type: application/json' \
       --data-binary "$body" "http://127.0.0.1:4318/v1/$signal"
   done
@@ -155,6 +159,12 @@ check_sanitize() {
   expect "Loki prompt / prompt_text" absent "$(present_if has_any_key "$loki_keys" prompt prompt_text)"
   expect "Loki prompt text anywhere" absent "$(present_if grep -q 'fake prompt' <<<"$loki")"
   expect "Loki api_request_body event" absent "$(present_if grep -q 'api_request_body' <<<"$loki")"
+  expect "Tempo user_prompt / gen_ai messages" absent \
+    "$(present_if has_any_key "$trace_keys" user_prompt gen_ai.input.messages gen_ai.output.messages gen_ai.system_instructions)"
+  expect "Tempo prompt or response text anywhere" absent \
+    "$(present_if grep -qE 'fake (prompt|response|system)' <<<"$trace")"
+  # Lengths and token counts are kept; only the text is removed.
+  expect "Tempo user_prompt_length" present "$(present_if has_any_key "$trace_keys" user_prompt_length)"
   # Both profiles keep error classification.
   expect "Loki error_type" present "$(present_if has_any_key "$loki_keys" error_type)"
   expect "Loki status_code" present "$(present_if has_any_key "$loki_keys" status_code)"
