@@ -99,6 +99,12 @@ Then turn on telemetry in the agents. Pick one of the two ways.
 ./scripts/apply-agent-config.sh strict --apply  # writes the settings (with a backup)
 ```
 
+It configures only the agents installed on this machine:
+an agent counts as installed when its command (`claude`, `codex`) is on `PATH`
+or its config file already exists.
+The other agent is skipped, so no `~/.codex/config.toml` appears on a machine without Codex.
+To configure one agent only, or one that is not found, add `--only claude` or `--only codex`.
+
 **This shell only**: nothing is written to `~/.claude` or `~/.codex`.
 
 ```sh
