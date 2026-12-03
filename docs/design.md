@@ -179,6 +179,9 @@ Codex CLI   ─┘        │
 - ダッシュボードは `genai-o11y` フォルダにプロビジョニングし、UI からは保存できないようにする（`allowUiUpdates: false`）。変えるときは `grafana/dashboards/` の JSON を直す。
 - コストの扱い: Claude は `claude_code.cost.usage` をそのまま使う。Codex は `codex.turn_cost`（`usage.estimated_usd`）が実データで取れればそれを使い、取れなければトークン数だけを表示する。料金表は持たない（保守が必要になるため）。どちらも「推定値」と表示する（サブスクリプション利用では実際の請求額と一致しないため）。
 - Codex のトークン数やコストがメトリクスとして出ていない場合は、Loki のログから集計するクエリ（LogQL の `sum_over_time` など）で代用する。Collector でログをメトリクスに変換する処理は作らない。
+- Usage & Cost の Prompt cache には、キャッシュのヒット率（`cacheRead / (input + cacheRead + cacheCreation)`）を置く。キャッシュの読み取りは通常の入力より安いので、コストを左右する数字になる。
+- Activity の Where the time goes では、Tempo がスパンから作るメトリクス（`traces_spanmetrics_latency_sum`）で、モデルの応答（`llm_request`）、ツールの実行（`tool.execution`）、許可待ち（`tool.blocked_on_user`）の合計時間を比べる。サブエージェントのように並行して動く処理はスパンごとに数えるので、合計は実際の経過時間を超えることがある。
+- API の行には、`api_request` イベントの `ttft_ms` から、最初のトークンが返るまでの時間（p50 / p95）を置く。`ttft_ms` がない行は `__error__=""` で除く。
 - Activity には、ログとトレースをそのまま見るパネルも置く。
   - Events：Loki のイベントの一覧。変数 `event` で種類を絞る。イベント名は Loki のラベルではなく構造化メタデータに入るため、Loki から値の一覧を取れない。そこで、§3 で観測した名前を `custom` 変数に並べる。
   - Recent traces：Tempo の検索結果。Trace ID のリンクで変数 `trace_id` を設定し、Trace detail（`queryType: traceId`）にスパンを表示する。

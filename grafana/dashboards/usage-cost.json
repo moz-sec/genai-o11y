@@ -592,13 +592,127 @@
       }
     },
     {
+      "id": 27,
+      "type": "row",
+      "title": "Prompt cache",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 28,
+      "type": "stat",
+      "title": "Cache hit rate",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 6,
+        "h": 8
+      },
+      "description": "Share of input tokens read from the prompt cache: cacheRead / (input + cacheRead + cacheCreation). Cache reads cost far less than fresh input, so a higher rate means lower cost. Claude Code only.",
+      "targets": [
+        {
+          "expr": "sum (increase(claude_code_token_usage_tokens_total{service_name=~\"$service\", model=~\"$model\", type=\"cacheRead\"}[$__range] anchored)) / sum (increase(claude_code_token_usage_tokens_total{service_name=~\"$service\", model=~\"$model\", type=~\"input|cacheRead|cacheCreation\"}[$__range] anchored))",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 29,
+      "type": "timeseries",
+      "title": "Cache hit rate by model",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 15,
+        "w": 18,
+        "h": 8
+      },
+      "description": "Share of input tokens read from the prompt cache: cacheRead / (input + cacheRead + cacheCreation). Cache reads cost far less than fresh input, so a higher rate means lower cost. Claude Code only.",
+      "targets": [
+        {
+          "expr": "sum by (model) (increase(claude_code_token_usage_tokens_total{service_name=~\"$service\", model=~\"$model\", type=\"cacheRead\"}[$__interval] anchored)) / sum by (model) (increase(claude_code_token_usage_tokens_total{service_name=~\"$service\", model=~\"$model\", type=~\"input|cacheRead|cacheCreation\"}[$__interval] anchored))",
+          "legendFormat": "{{model}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
       "id": 13,
       "type": "row",
       "title": "Model breakdown (selected time range)",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 23,
         "w": 24,
         "h": 1
       },
@@ -614,7 +728,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 15,
+        "y": 24,
         "w": 8,
         "h": 8
       },
@@ -669,7 +783,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 15,
+        "y": 24,
         "w": 8,
         "h": 8
       },
@@ -725,7 +839,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 15,
+        "y": 24,
         "w": 8,
         "h": 8
       },
@@ -776,7 +890,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 32,
         "w": 24,
         "h": 1
       },
@@ -793,7 +907,7 @@
       "description": "Estimate reported by Claude Code. Not your bill. Prompt text is never stored, so sessions are listed by ID.",
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 33,
         "w": 24,
         "h": 8
       },
@@ -935,7 +1049,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 32,
+        "y": 41,
         "w": 24,
         "h": 1
       },
@@ -951,7 +1065,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 33,
+        "y": 42,
         "w": 6,
         "h": 8
       },
@@ -1005,7 +1119,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 33,
+        "y": 42,
         "w": 6,
         "h": 8
       },
@@ -1058,7 +1172,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 33,
+        "y": 42,
         "w": 6,
         "h": 8
       },
@@ -1113,7 +1227,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 33,
+        "y": 42,
         "w": 6,
         "h": 8
       },
@@ -1159,7 +1273,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 41,
+        "y": 50,
         "w": 24,
         "h": 1
       },
@@ -1175,7 +1289,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 42,
+        "y": 51,
         "w": 12,
         "h": 8
       },
@@ -1230,7 +1344,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 42,
+        "y": 51,
         "w": 12,
         "h": 8
       },
