@@ -22,8 +22,9 @@ It shows them on Grafana dashboards running on your own machine.
   The `standard` profile removes only prompts and keeps more detail for analysis.
 - **Ready-made dashboards**. *Usage & Cost* shows tokens and estimated cost,
   sessions, prompts, API requests and errors, active time, commits, lines of code,
-  the edit accept rate, a per-model breakdown and the most expensive sessions.
-  *Activity* shows tool calls and errors, latency, the event log,
+  the edit accept rate, the prompt cache hit rate, a per-model breakdown and the most expensive sessions.
+  *Activity* shows tool calls and errors, latency and time to first token,
+  where the time goes (model, tools, waiting for your permission), the event log,
   traces (click one to see its spans), and a sanitization-leak check.
   Codex is not yet verified with real data: *Usage & Cost* shows Claude Code only,
   and *Activity* includes Codex logs on a best-effort basis.
