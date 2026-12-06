@@ -339,7 +339,7 @@
       "gridPos": {
         "x": 0,
         "y": 11,
-        "w": 12,
+        "w": 8,
         "h": 9
       },
       "targets": [
@@ -390,9 +390,9 @@
         "uid": "loki"
       },
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 11,
-        "w": 12,
+        "w": 8,
         "h": 9
       },
       "targets": [
@@ -428,13 +428,323 @@
       }
     },
     {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Time to first token p50 / p95",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 11,
+        "w": 8,
+        "h": 9
+      },
+      "description": "Time from sending an API request until the first token comes back (ttft_ms on api_request events). API latency is the time until the whole response is done.",
+      "targets": [
+        {
+          "expr": "quantile_over_time(0.5, {service_name=~\"$service\"} | event_name=~\"api_request|codex.api_request\" | model=~\"$model\" | unwrap ttft_ms | __error__=\"\" [$__auto]) by (model)",
+          "queryType": "range",
+          "legendFormat": "p50 {{model}}",
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          }
+        },
+        {
+          "expr": "quantile_over_time(0.95, {service_name=~\"$service\"} | event_name=~\"api_request|codex.api_request\" | model=~\"$model\" | unwrap ttft_ms | __error__=\"\" [$__auto]) by (model)",
+          "queryType": "range",
+          "legendFormat": "p95 {{model}}",
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "row",
+      "title": "Where the time goes",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 17,
+      "type": "piechart",
+      "title": "Time by phase (selected time range)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 6,
+        "h": 9
+      },
+      "description": "Summed span durations from Claude Code traces: model response (llm_request), tools running (tool.execution) and tools waiting for your permission (tool.blocked_on_user). Work that runs in parallel, such as subagents, is counted once per span, so the total can exceed wall-clock time.",
+      "targets": [
+        {
+          "expr": "sum by (span_name) (increase(traces_spanmetrics_latency_sum{service=~\"$service\", span_name=~\"claude_code.llm_request|claude_code.tool.execution|claude_code.tool.blocked_on_user\"}[$__range] anchored))",
+          "legendFormat": "{{span_name}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "claude_code.llm_request"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Model response"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "claude_code.tool.execution"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Tool running"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "claude_code.tool.blocked_on_user"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Waiting for you"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Time by phase",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 21,
+        "w": 12,
+        "h": 9
+      },
+      "description": "Summed span durations from Claude Code traces: model response (llm_request), tools running (tool.execution) and tools waiting for your permission (tool.blocked_on_user). Work that runs in parallel, such as subagents, is counted once per span, so the total can exceed wall-clock time.",
+      "targets": [
+        {
+          "expr": "sum by (span_name) (increase(traces_spanmetrics_latency_sum{service=~\"$service\", span_name=~\"claude_code.llm_request|claude_code.tool.execution|claude_code.tool.blocked_on_user\"}[$__interval] anchored))",
+          "legendFormat": "{{span_name}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "bars",
+            "stacking": {
+              "mode": "normal"
+            },
+            "fillOpacity": 80
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "claude_code.llm_request"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Model response"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "claude_code.tool.execution"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Tool running"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "claude_code.tool.blocked_on_user"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Waiting for you"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "stat",
+      "title": "Tool time spent waiting for you",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 21,
+        "w": 6,
+        "h": 9
+      },
+      "description": "Share of tool time spent waiting for your permission (tool.blocked_on_user / tool). If it is high, allow rules in your Claude Code settings can cut the wait.",
+      "targets": [
+        {
+          "expr": "sum(increase(traces_spanmetrics_latency_sum{service=~\"$service\", span_name=\"claude_code.tool.blocked_on_user\"}[$__range] anchored)) / sum(increase(traces_spanmetrics_latency_sum{service=~\"$service\", span_name=\"claude_code.tool\"}[$__range] anchored))",
+          "legendFormat": "__auto",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
       "id": 7,
       "type": "row",
       "title": "Events (logs)",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 30,
         "w": 24,
         "h": 1
       },
@@ -450,7 +760,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 21,
+        "y": 31,
         "w": 24,
         "h": 14
       },
@@ -486,7 +796,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 45,
         "w": 24,
         "h": 1
       },
@@ -502,7 +812,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 46,
         "w": 12,
         "h": 12
       },
@@ -553,7 +863,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 36,
+        "y": 46,
         "w": 12,
         "h": 12
       },
@@ -608,7 +918,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 48,
+        "y": 58,
         "w": 24,
         "h": 16
       },
@@ -636,7 +946,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 64,
+        "y": 74,
         "w": 24,
         "h": 1
       },
@@ -652,7 +962,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 65,
+        "y": 75,
         "w": 8,
         "h": 10
       },
