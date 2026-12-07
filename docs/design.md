@@ -108,7 +108,7 @@ genai-o11y/
 │   ├── claude/{strict,standard}.env.json # settings.json の env に入れる値
 │   └── codex/{strict,standard}.toml      # [otel] ブロック
 ├── scripts/
-│   ├── apply-agent-config.sh  # バックアップしてからマージ。既定は dry-run
+│   ├── apply-agent-config.sh  # バックアップしてからマージ。既定は dry-run。入っているエージェントだけが対象
 │   ├── agent-env.sh           # 今のシェルだけで有効にする（ファイルは変えない）
 │   ├── verify.sh              # ポート、ログイン、Collector、サニタイズ、ダッシュボードを確認
 │   └── lint.sh                # shellcheck と markdownlint-cli2（フックから呼ぶ）
@@ -192,8 +192,11 @@ Codex CLI   ─┘        │
 
 ### 5.5 エージェント設定の適用
 
-- `scripts/apply-agent-config.sh <strict|standard>`
+- `scripts/apply-agent-config.sh <strict|standard> [--only claude|codex] [--apply]`
   - デフォルトは dry-run で、差分を表示するだけ。`--apply` を付けたときだけ書き込む。
+  - 対象は、そのマシンに入っているエージェントだけにする。コマンドが `PATH` にある（`type -P`。シェル関数やエイリアスは数えない）か、設定ファイルがすでにあれば、入っているとみなす。設定ディレクトリがあるだけでは数えない。ほかのツールが `~/.codex/skills` などを作ることがあるためである。入っていないエージェントの設定ファイルは作らない。
+  - `--only claude` / `--only codex` を付けると、そのエージェントだけを対象にする。見つからなくても設定する。
+  - 設定ファイルがない場合、dry-run では「Will create」と表示し、追記や変更と区別する。
   - 書き込む前に、タイムスタンプ付きのバックアップを作る。
   - Claude: `jq` を使い、`~/.claude/settings.json` の `env` に必要なキーだけをマージする。ほかのキーには触れない。同じキーに別の値（たとえば別のエンドポイント）が入っていたら、上書きせずに中止して差分を表示する。
   - managed settings に OTEL 関連のキーがある場合は、警告を出して中止する。対象のファイルは `/Library/Application Support/ClaudeCode/managed-settings.json` である。managed settings はユーザー設定より優先されるため、適用しても効かない。

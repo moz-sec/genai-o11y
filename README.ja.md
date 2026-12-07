@@ -93,6 +93,11 @@ docker compose up -d
 ./scripts/apply-agent-config.sh strict --apply  # バックアップを取ってから書き込む
 ```
 
+設定するのは、このマシンに入っているエージェントだけです。
+コマンド（`claude`、`codex`）が `PATH` にあるか、設定ファイルがすでにあれば、入っているとみなします。
+入っていないエージェントは飛ばすので、Codex のないマシンに `~/.codex/config.toml` が作られることはありません。
+片方だけを設定したいときや、見つからないエージェントを設定したいときは、`--only claude` か `--only codex` を付けます。
+
 **このシェルだけで有効にする**：`~/.claude` と `~/.codex` には何も書き込みません。
 
 ```sh

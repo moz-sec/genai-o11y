@@ -11,6 +11,15 @@ SCRIPT="$ROOT/scripts/apply-agent-config.sh"
 TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/apply-agent-config-test.XXXXXX")"
 trap 'rm -rf "$TMP_ROOT"' EXIT
 
+# The script only configures agents it finds on PATH (or whose config file exists).
+# Fake both commands so the cases do not depend on what this machine has installed.
+mkdir -p "$TMP_ROOT/bin"
+for agent in claude codex; do
+  printf '#!/bin/sh\nexit 0\n' >"$TMP_ROOT/bin/$agent"
+  chmod +x "$TMP_ROOT/bin/$agent"
+done
+export PATH="$TMP_ROOT/bin:$PATH"
+
 failures=0
 current=""
 
@@ -52,11 +61,15 @@ t_dry_run_writes_nothing() {
   check '[[ $(backups) == 0 ]]'
 }
 
+# --only configures just the named agent and creates its file when it is missing.
 t_creates_missing_settings() {
   rm -rf "$DIR/.claude" "$DIR/.codex"
-  run strict --apply
+  run strict --only claude --apply
   check '[[ $CODE == 0 ]]'
   check '[[ $(jq -r ".env.CLAUDE_CODE_ENABLE_TELEMETRY" "$CLAUDE_SETTINGS") == 1 ]]'
+  check '[[ ! -e "$CODEX_CONFIG" ]]'
+  run strict --apply --only codex
+  check '[[ $CODE == 0 ]]'
   check 'grep -q "^\[otel\]" "$CODEX_CONFIG"'
 }
 
