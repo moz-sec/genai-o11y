@@ -22,16 +22,18 @@ processors:
         - 'IsString(body) and IsMatch(body, "api_(request|response)_body$")'
 
   # Attribute names to drop. error is the error body; error_type and status_code stay.
+  # user_prompt is the prompt on claude_code.interaction spans; gen_ai.*.messages and
+  # gen_ai.system_instructions are the OTel GenAI attributes for prompt and response text.
   transform/content:
     error_mode: ignore
     log_statements:
       - context: log
         statements:
-          - delete_matching_keys(attributes, "^(prompt|prompt_text|response|assistant_response|tool_parameters|tool_input|error|arguments|output|user\\.email|user\\.account_uuid|user\\.account_id|user\\.id|organization\\.id)$")
+          - delete_matching_keys(attributes, "^(prompt|prompt_text|user_prompt|gen_ai\\.input\\.messages|gen_ai\\.output\\.messages|gen_ai\\.system_instructions|response|assistant_response|tool_parameters|tool_input|error|arguments|output|user\\.email|user\\.account_uuid|user\\.account_id|user\\.id|organization\\.id)$")
     trace_statements:
       - context: span
         statements:
-          - delete_matching_keys(attributes, "^(prompt|prompt_text|response|assistant_response|tool_parameters|tool_input|error|arguments|output|user\\.email|user\\.account_uuid|user\\.account_id|user\\.id|organization\\.id)$")
+          - delete_matching_keys(attributes, "^(prompt|prompt_text|user_prompt|gen_ai\\.input\\.messages|gen_ai\\.output\\.messages|gen_ai\\.system_instructions|response|assistant_response|tool_parameters|tool_input|error|arguments|output|user\\.email|user\\.account_uuid|user\\.account_id|user\\.id|organization\\.id)$")
     metric_statements:
       - context: datapoint
         statements:

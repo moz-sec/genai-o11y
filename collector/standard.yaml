@@ -10,16 +10,18 @@ processors:
         - 'IsMatch(attributes["event.name"], "api_(request|response)_body$")'
         - 'IsString(body) and IsMatch(body, "api_(request|response)_body$")'
 
+  # user_prompt is the prompt on claude_code.interaction spans; gen_ai.*.messages and
+  # gen_ai.system_instructions are the OTel GenAI attributes for prompt and response text.
   transform/prompts:
     error_mode: ignore
     log_statements:
       - context: log
         statements:
-          - delete_matching_keys(attributes, "^(prompt|prompt_text|response|assistant_response)$")
+          - delete_matching_keys(attributes, "^(prompt|prompt_text|user_prompt|gen_ai\\.input\\.messages|gen_ai\\.output\\.messages|gen_ai\\.system_instructions|response|assistant_response)$")
     trace_statements:
       - context: span
         statements:
-          - delete_matching_keys(attributes, "^(prompt|prompt_text|response|assistant_response)$")
+          - delete_matching_keys(attributes, "^(prompt|prompt_text|user_prompt|gen_ai\\.input\\.messages|gen_ai\\.output\\.messages|gen_ai\\.system_instructions|response|assistant_response)$")
 
   delta_to_cumulative:
 

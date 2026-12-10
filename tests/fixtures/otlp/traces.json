@@ -43,6 +43,34 @@
           "spans": [
             {
               "traceId": "__TRACE_ID__",
+              "spanId": "__ROOT_SPAN_ID__",
+              "name": "claude_code.interaction",
+              "kind": 1,
+              "startTimeUnixNano": "__START_NS__",
+              "endTimeUnixNano": "__NOW_NS__",
+              "attributes": [
+                {
+                  "key": "user_prompt",
+                  "value": {
+                    "stringValue": "fake prompt from genai-o11y fixture"
+                  }
+                },
+                {
+                  "key": "user_prompt_length",
+                  "value": {
+                    "intValue": "35"
+                  }
+                },
+                {
+                  "key": "marker",
+                  "value": {
+                    "stringValue": "__RUN_ID__"
+                  }
+                }
+              ]
+            },
+            {
+              "traceId": "__TRACE_ID__",
               "spanId": "__SPAN_ID__",
               "name": "claude_code.tool",
               "kind": 1,
@@ -65,6 +93,60 @@
                   "key": "user.email",
                   "value": {
                     "stringValue": "user@example.com"
+                  }
+                },
+                {
+                  "key": "marker",
+                  "value": {
+                    "stringValue": "__RUN_ID__"
+                  }
+                }
+              ],
+              "parentSpanId": "__ROOT_SPAN_ID__"
+            },
+            {
+              "traceId": "__TRACE_ID__",
+              "spanId": "__LLM_SPAN_ID__",
+              "parentSpanId": "__ROOT_SPAN_ID__",
+              "name": "claude_code.llm_request",
+              "kind": 1,
+              "startTimeUnixNano": "__START_NS__",
+              "endTimeUnixNano": "__NOW_NS__",
+              "attributes": [
+                {
+                  "key": "model",
+                  "value": {
+                    "stringValue": "claude-fixture"
+                  }
+                },
+                {
+                  "key": "input_tokens",
+                  "value": {
+                    "intValue": "10"
+                  }
+                },
+                {
+                  "key": "output_tokens",
+                  "value": {
+                    "intValue": "20"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"fake prompt\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"fake response\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"fake system instructions\"}]"
                   }
                 },
                 {

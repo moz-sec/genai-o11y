@@ -179,7 +179,7 @@ To update by hand:
 | Metrics | On | On |
 | Logs (events) | On, sanitized | On |
 | Traces | On (Claude Code: beta) | On |
-| Prompt text | Removed | Removed |
+| Prompt and response text (logs and trace spans) | Removed | Removed |
 | Tool arguments / output | Removed | Kept |
 | Emails, account IDs, host names | Removed | Kept |
 | Error bodies | Removed (status code and type kept) | Kept |
